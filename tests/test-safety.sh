@@ -90,6 +90,16 @@ check '  the prompt encodes as ferry does' \
     "$(LC_ALL=C.UTF-8 bash -c "source '$FERRY'; state_key 'r:Été €'")" \
     "$(LC_ALL=C.UTF-8 prompt_key 'r:Été €')"
 
+printf '\n== a unit path joins the base without a stray slash ==\n'
+# shellcheck source=/dev/null
+remote_path() { (source "$FERRY"; ROOT=/t BASE=$1 remote_of "/t/$2"); }
+check "a remote's root keeps the path relative" 'r:a/u' "$(remote_path 'r:' a/u)"
+check '  a base with a path gets one slash' 'r:p/a/u' "$(remote_path 'r:p' a/u)"
+check '  a base ending in a slash gets no second' 'r:p/a/u' "$(remote_path 'r:p/' a/u)"
+check '  the root itself is the base' 'r:' "$(remote_path 'r:' '')"
+check '  a connection string root too' ':local:a/u' "$(remote_path ':local:' a/u)"
+check '  a path ending in a colon keeps its slash' 'r:dir:/a/u' "$(remote_path 'r:dir:' a/u)"
+
 printf '\n== state under the per-character key is adopted ==\n'
 work2=$SANDBOX/work-accent
 mkdir -p "$work2" "$SANDBOX/cloud/Été"

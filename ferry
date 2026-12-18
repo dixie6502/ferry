@@ -277,8 +277,13 @@ find_root() {
 # --- derivations (no I/O) ---------------------------------------------------
 # A node's remote path, derived from its position under the root.
 remote_of() {
-    local rel=${1#"$ROOT"}; rel=${rel#/}
-    if [ -n "$rel" ]; then printf '%s/%s' "$BASE" "$rel"; else printf '%s' "$BASE"; fi
+    local rel=${1#"$ROOT"} sep=/ path; rel=${rel#/}
+    # The base's path: what follows the remote ('r:') or connection string (':local:').
+    case $BASE in :*) path=${BASE#:*:} ;; *) path=${BASE#*:} ;; esac
+    # No slash after a remote's root ('r:'), where '/x' would be an absolute path
+    # (SFTP: outside the login's home), nor after a path that already ends in one.
+    case $path in '' | */) sep= ;; esac
+    printf '%s%s%s' "$BASE" "${rel:+$sep}" "$rel"
 }
 
 # A node's path under the root — the key for sync state and user-facing labels.

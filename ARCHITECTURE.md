@@ -63,8 +63,12 @@ The walks **down** never search `.git` for markers.
 Local names mirror remote names, so a node's remote path is purely structural:
 
 ```
-remote_of(dir) = <root base> + (dir relative to root)
+remote_of(dir) = <root base> + "/" + (dir relative to root)
 ```
+
+No `/` after a remote's root (`r:`, `:local:`) or a base already ending in one:
+`r:` + `a/u` is `r:a/u`, a path from the remote's root, where `r:/a/u` would be
+absolute (on SFTP, outside the login's home).
 
 The base is stored **once**, at the root; nothing else stores a path. A `mv` of a
 grouping dir recomputes every descendant's remote for free; a hand `mv` that
